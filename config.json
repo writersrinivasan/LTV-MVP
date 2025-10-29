@@ -1,0 +1,39 @@
+{
+  "ltv_parameters": {
+    "default_retention_rate": 0.85,
+    "default_discount_rate": 0.10,
+    "forecast_periods": 12,
+    "projection_years": 3,
+    "confidence_level": 0.95
+  },
+  "data_validation": {
+    "max_missing_percentage": 5.0,
+    "outlier_z_score_threshold": 3.0,
+    "min_data_quality_score": 95.0
+  },
+  "forecasting": {
+    "default_method": "ensemble",
+    "max_mape_threshold": 15.0,
+    "min_accuracy_threshold": 85.0,
+    "seasonal_period": 12
+  },
+  "dashboard": {
+    "refresh_interval_seconds": 300,
+    "default_chart_colors": [
+      "#3B82F6", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6"
+    ],
+    "currency_format": "USD",
+    "number_format": "en-US"
+  },
+  "business_rules": {
+    "min_vendor_history_months": 6,
+    "target_profit_margin": 0.20,
+    "high_ltv_threshold": 500000,
+    "risk_tolerance": "medium"
+  },
+  "notifications": {
+    "low_forecast_accuracy_threshold": 70.0,
+    "high_volatility_threshold": 25.0,
+    "data_quality_alert_threshold": 90.0
+  }
+}

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Data - LTV Analytics Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .upload-area {
+            border: 2px dashed #cbd5e0;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: #667eea;
+            background-color: #f7fafc;
+        }
+        .upload-area.dragover {
+            border-color: #667eea;
+            background-color: #ebf8ff;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center space-x-3">
+                        <div class="bg-white p-2 rounded-lg">
+                            <i class="fas fa-chart-line text-indigo-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-white">LTV Analytics Platform</h1>
+                            <p class="text-indigo-100 text-xs">Upload Your Data</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="flex items-center">
+                    <a href="/" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-md text-sm font-medium">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-6">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'success' if category == 'success' else 'error' }} mb-4 p-4 rounded-lg
+                            {{ 'bg-green-100 border border-green-400 text-green-700' if category == 'success' else 'bg-red-100 border border-red-400 text-red-700' }}">
+                            <div class="flex items-center">
+                                <i class="fas {{ 'fa-check-circle text-green-500' if category == 'success' else 'fa-exclamation-triangle text-red-500' }} mr-2"></i>
+                                {{ message }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Upload Form -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-500 to-purple-600 px-6 py-4">
+                <h2 class="text-2xl font-bold text-white flex items-center">
+                    <i class="fas fa-upload mr-3"></i>
+                    Upload Vendor Data for Live Analysis
+                </h2>
+                <p class="text-blue-100 mt-1">Upload your Excel or CSV file to see real-time LTV analytics</p>
+            </div>
+
+            <!-- Instructions -->
+            <div class="px-6 py-4 bg-blue-50 border-b">
+                <h3 class="text-lg font-semibold text-blue-800 mb-2">
+                    <i class="fas fa-info-circle mr-2"></i>Data Format Requirements
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <h4 class="font-medium text-blue-700 mb-2">Required Columns:</h4>
+                        <ul class="text-sm text-blue-600 space-y-1">
+                            <li><i class="fas fa-check mr-1"></i><strong>vendor</strong> - Vendor/Magazine name</li>
+                            <li><i class="fas fa-check mr-1"></i><strong>month</strong> - Date (YYYY-MM-DD format)</li>
+                            <li><i class="fas fa-check mr-1"></i><strong>revenue</strong> - Monthly revenue amount</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-blue-700 mb-2">Optional Columns:</h4>
+                        <ul class="text-sm text-blue-600 space-y-1">
+                            <li><i class="fas fa-plus mr-1"></i><strong>cost</strong> - Monthly cost (auto-calculated if missing)</li>
+                            <li><i class="fas fa-plus mr-1"></i><strong>profit</strong> - Monthly profit (auto-calculated if missing)</li>
+                            <li><i class="fas fa-plus mr-1"></i><strong>units_sold</strong> - Units sold (estimated if missing)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Area -->
+            <div class="p-6">
+                <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                    <div class="upload-area rounded-lg p-8 text-center" id="uploadArea">
+                        <div class="mb-4">
+                            <i class="fas fa-cloud-upload-alt text-6xl text-gray-400"></i>
+                        </div>
+                        <div class="mb-4">
+                            <p class="text-xl font-medium text-gray-700">Drop your file here or click to browse</p>
+                            <p class="text-gray-500 mt-2">Supports Excel (.xlsx, .xls) and CSV files up to 16MB</p>
+                        </div>
+                        
+                        <input type="file" name="file" id="fileInput" accept=".xlsx,.xls,.csv" class="hidden">
+                        
+                        <button type="button" onclick="document.getElementById('fileInput').click()" 
+                                class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition">
+                            <i class="fas fa-folder-open mr-2"></i>Choose File
+                        </button>
+                    </div>
+
+                    <!-- File Info -->
+                    <div id="fileInfo" class="hidden mt-4 p-4 bg-gray-50 rounded-lg">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <i class="fas fa-file text-blue-500 mr-2"></i>
+                                <span id="fileName" class="font-medium"></span>
+                                <span id="fileSize" class="text-gray-500 ml-2"></span>
+                            </div>
+                            <button type="button" onclick="removeFile()" class="text-red-500 hover:text-red-700">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="mt-6 flex justify-center">
+                        <button type="submit" id="submitBtn" disabled
+                                class="bg-gray-400 text-white px-8 py-3 rounded-lg font-medium text-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fas fa-analytics mr-2"></i>Upload & Analyze Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sample Data Option -->
+            <div class="px-6 py-4 bg-gray-50 border-t">
+                <div class="text-center">
+                    <p class="text-gray-600 mb-3">Don't have data ready? Try with sample data first:</p>
+                    <a href="/" class="inline-flex items-center bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium transition">
+                        <i class="fas fa-chart-bar mr-2"></i>Use Sample Data
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sample Data Template -->
+        <div class="mt-8 bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="px-6 py-4 bg-gray-800">
+                <h3 class="text-lg font-semibold text-white flex items-center">
+                    <i class="fas fa-download mr-2"></i>Download Sample Template
+                </h3>
+            </div>
+            <div class="p-6">
+                <p class="text-gray-600 mb-4">Download this template to see the expected data format:</p>
+                <button onclick="downloadTemplate()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium">
+                    <i class="fas fa-file-excel mr-2"></i>Download Excel Template
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInfo = document.getElementById('fileInfo');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // File input change handler
+        fileInput.addEventListener('change', handleFileSelect);
+
+        // Drag and drop handlers
+        uploadArea.addEventListener('dragover', handleDragOver);
+        uploadArea.addEventListener('dragleave', handleDragLeave);
+        uploadArea.addEventListener('drop', handleDrop);
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                showFileInfo(file);
+            }
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                showFileInfo(files[0]);
+            }
+        }
+
+        function showFileInfo(file) {
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            
+            fileName.textContent = file.name;
+            fileSize.textContent = `(${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+            
+            fileInfo.classList.remove('hidden');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('bg-gray-400');
+            submitBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+        }
+
+        function removeFile() {
+            fileInput.value = '';
+            fileInfo.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('bg-gray-400');
+            submitBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+        }
+
+        function downloadTemplate() {
+            // Create sample CSV data
+            const csvContent = `vendor,month,revenue,cost,profit,units_sold
+HealthyLiving Magazine,2023-01-01,125000,87500,37500,1250
+HealthyLiving Magazine,2023-02-01,132000,92400,39600,1320
+TechTrends Quarterly,2023-01-01,98000,68600,29400,980
+TechTrends Quarterly,2023-02-01,102000,71400,30600,1020
+Home & Garden Weekly,2023-01-01,87000,60900,26100,870
+Home & Garden Weekly,2023-02-01,91000,63700,27300,910`;
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ltv_data_template.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Form submission
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+            submitBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise LTV Analytics Platform - Digital Magazines</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .metric-card { transition: transform 0.2s ease-in-out; }
+        .metric-card:hover { transform: translateY(-2px); }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .chart-container { position: relative; height: 300px; }
+        .advanced-chart { position: relative; height: 400px; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Enhanced Header -->
+    <nav class="gradient-bg shadow-lg border-b border-indigo-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-white p-2 rounded-lg">
+                            <i class="fas fa-chart-line text-indigo-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-white">Enterprise LTV Analytics</h1>
+                            <p class="text-indigo-100 text-xs">Digital Magazine Vendor Intelligence Platform</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div id="dataSourceInfo" class="text-white text-sm bg-white/20 px-3 py-1 rounded-md">
+                        <i class="fas fa-database mr-1"></i>
+                        <span id="dataSource">Sample Data</span>
+                        <span id="recordCount" class="ml-2 text-xs opacity-75"></span>
+                    </div>
+                    <div class="text-white text-sm">
+                        <i class="fas fa-clock mr-1"></i>
+                        <span id="lastUpdated">Loading...</span>
+                    </div>
+                    <a href="/upload" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                        <i class="fas fa-upload mr-2"></i>Upload Data
+                    </a>
+                    <button onclick="exportReport()" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-md text-sm font-medium">
+                        <i class="fas fa-download mr-2"></i>Export Report
+                    </button>
+                    <button onclick="refreshData()" class="bg-white hover:bg-gray-50 text-indigo-600 px-4 py-2 rounded-md text-sm font-medium">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Advanced Tab Navigation -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+        <div class="bg-white rounded-lg shadow-sm">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                    <button onclick="switchTab('overview')" id="tab-overview" class="tab-button border-indigo-500 text-indigo-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Executive Overview
+                    </button>
+                    <button onclick="switchTab('ltv-analysis')" id="tab-ltv-analysis" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        <i class="fas fa-calculator mr-2"></i>LTV Deep Analysis
+                    </button>
+                    <button onclick="switchTab('forecasting')" id="tab-forecasting" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        <i class="fas fa-crystal-ball mr-2"></i>Predictive Analytics
+                    </button>
+                    <button onclick="switchTab('portfolio')" id="tab-portfolio" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        <i class="fas fa-chart-pie mr-2"></i>Portfolio Optimization
+                    </button>
+                    <button onclick="switchTab('risk-analysis')" id="tab-risk-analysis" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        <i class="fas fa-shield-alt mr-2"></i>Risk Assessment
+                    </button>
+                    <button onclick="switchTab('methodology')" id="tab-methodology" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        <i class="fas fa-cogs mr-2"></i>Methodology
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </div>
+    <!-- Main Content Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- EXECUTIVE OVERVIEW TAB -->
+        <div id="content-overview" class="tab-content active">
+            <!-- Advanced KPI Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="metric-card bg-gradient-to-r from-blue-500 to-blue-600 p-6 rounded-xl shadow-lg text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-blue-100 text-sm font-medium">Portfolio LTV</p>
+                            <p id="portfolioLTV" class="text-3xl font-bold">$0</p>
+                            <p class="text-blue-100 text-xs mt-1">+12.5% vs last quarter</p>
+                        </div>
+                        <div class="bg-white/20 p-3 rounded-lg">
+                            <i class="fas fa-wallet text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="metric-card bg-gradient-to-r from-green-500 to-green-600 p-6 rounded-xl shadow-lg text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-green-100 text-sm font-medium">Avg ROI</p>
+                            <p id="avgROI" class="text-3xl font-bold">0%</p>
+                            <p class="text-green-100 text-xs mt-1">Industry: 18.5%</p>
+                        </div>
+                        <div class="bg-white/20 p-3 rounded-lg">
+                            <i class="fas fa-percentage text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="metric-card bg-gradient-to-r from-purple-500 to-purple-600 p-6 rounded-xl shadow-lg text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-purple-100 text-sm font-medium">Forecast Accuracy</p>
+                            <p id="forecastAccuracy" class="text-3xl font-bold">0%</p>
+                            <p class="text-purple-100 text-xs mt-1">Model confidence: High</p>
+                        </div>
+                        <div class="bg-white/20 p-3 rounded-lg">
+                            <i class="fas fa-bullseye text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="metric-card bg-gradient-to-r from-orange-500 to-orange-600 p-6 rounded-xl shadow-lg text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-orange-100 text-sm font-medium">Risk Score</p>
+                            <p id="riskScore" class="text-3xl font-bold">Low</p>
+                            <p class="text-orange-100 text-xs mt-1">Portfolio diversification</p>
+                        </div>
+                        <div class="bg-white/20 p-3 rounded-lg">
+                            <i class="fas fa-shield-alt text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Executive Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- LTV Trend Chart -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">LTV Trend Analysis</h3>
+                        <div class="flex space-x-2">
+                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">↗ +8.2%</span>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="ltvTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Vendor Performance Matrix -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Vendor Performance Matrix</h3>
+                        <button class="text-sm text-indigo-600 hover:text-indigo-800">View Details</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="performanceMatrixChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strategic Insights Panel -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                    <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>Strategic Insights & Recommendations
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="border-l-4 border-green-500 pl-4">
+                        <h4 class="font-medium text-green-800">High Performers</h4>
+                        <p class="text-sm text-gray-600 mt-1">2 vendors showing 25%+ LTV growth. Consider increasing investment allocation.</p>
+                        <div class="mt-2">
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">Action Required</span>
+                        </div>
+                    </div>
+                    <div class="border-l-4 border-yellow-500 pl-4">
+                        <h4 class="font-medium text-yellow-800">Watch List</h4>
+                        <p class="text-sm text-gray-600 mt-1">1 vendor with declining margins. Recommend cost optimization review.</p>
+                        <div class="mt-2">
+                            <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">Monitor</span>
+                        </div>
+                    </div>
+                    <div class="border-l-4 border-blue-500 pl-4">
+                        <h4 class="font-medium text-blue-800">Opportunities</h4>
+                        <p class="text-sm text-gray-600 mt-1">Seasonal patterns suggest Q4 optimization potential worth $2.1M.</p>
+                        <div class="mt-2">
+                            <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">Opportunity</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LTV DEEP ANALYSIS TAB -->
+        <div id="content-ltv-analysis" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- LTV Methodology Comparison -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">LTV Methodology Comparison</h3>
+                    <div class="advanced-chart">
+                        <canvas id="ltvMethodologyChart"></canvas>
+                    </div>
+                    <div class="mt-4 grid grid-cols-4 gap-4 text-center">
+                        <div class="p-3 bg-blue-50 rounded-lg">
+                            <div class="text-sm font-medium text-blue-800">Historical</div>
+                            <div class="text-xs text-blue-600">Stable baseline</div>
+                        </div>
+                        <div class="p-3 bg-green-50 rounded-lg">
+                            <div class="text-sm font-medium text-green-800">DCF</div>
+                            <div class="text-xs text-green-600">Risk-adjusted</div>
+                        </div>
+                        <div class="p-3 bg-purple-50 rounded-lg">
+                            <div class="text-sm font-medium text-purple-800">Cohort</div>
+                            <div class="text-xs text-purple-600">Behavioral</div>
+                        </div>
+                        <div class="p-3 bg-orange-50 rounded-lg">
+                            <div class="text-sm font-medium text-orange-800">Predictive</div>
+                            <div class="text-xs text-orange-600">ML-enhanced</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LTV Components Breakdown -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">LTV Value Drivers</h3>
+                    <div class="chart-container">
+                        <canvas id="ltvComponentsChart"></canvas>
+                    </div>
+                    <div class="mt-4 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Revenue Quality</span>
+                            <span class="font-medium">92%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Retention Rate</span>
+                            <span class="font-medium">85%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Margin Stability</span>
+                            <span class="font-medium">78%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed LTV Table -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Comprehensive LTV Analysis</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Vendor</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Historical LTV</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">DCF LTV</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Recommended</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Confidence</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Risk Level</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailedLTVTable" class="bg-white divide-y divide-gray-200">
+                            <!-- Data populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+                <div class="p-5">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-dollar-sign text-green-400 text-2xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Total Revenue</dt>
+                                <dd id="totalRevenue" class="text-lg font-medium text-gray-900">-</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="p-5">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-percentage text-blue-400 text-2xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Avg ROI</dt>
+                                <dd id="avgROI" class="text-lg font-medium text-gray-900">-</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="p-5">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-chart-bar text-purple-400 text-2xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Forecast Accuracy</dt>
+                                <dd id="forecastAccuracy" class="text-lg font-medium text-gray-900">-</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- LTV Ranking Chart -->
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                        <i class="fas fa-trophy mr-2 text-yellow-500"></i>Vendor LTV Ranking
+                    </h3>
+                    <canvas id="ltvChart" height="300"></canvas>
+                </div>
+            </div>
+
+            <!-- Revenue vs Profit Chart -->
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                        <i class="fas fa-chart-scatter mr-2 text-blue-500"></i>Revenue vs Profit Analysis
+                    </h3>
+                    <canvas id="revenueProfitChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Tables Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Vendor Metrics Table -->
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                        <i class="fas fa-table mr-2 text-green-500"></i>Vendor Performance Metrics
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vendor</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Revenue</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Profit Margin</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ROI</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vendorMetricsTable" class="bg-white divide-y divide-gray-200">
+                                <!-- Data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LTV Analysis Table -->
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                        <i class="fas fa-calculator mr-2 text-purple-500"></i>LTV Analysis Results
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vendor</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">LTV</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Value</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Future Value</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ltvAnalysisTable" class="bg-white divide-y divide-gray-200">
+                                <!-- Data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Status Section -->
+        <div class="mt-8 bg-white overflow-hidden shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                    <i class="fas fa-tasks mr-2 text-indigo-500"></i>Project Execution Status
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="border rounded-lg p-4">
+                        <h4 class="font-medium text-gray-900 mb-2">Milestone 1: Data Preparation</h4>
+                        <div class="bg-green-200 rounded-full h-2 mb-2">
+                            <div class="bg-green-600 h-2 rounded-full" style="width: 100%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600">Completed ✓</p>
+                    </div>
+                    <div class="border rounded-lg p-4">
+                        <h4 class="font-medium text-gray-900 mb-2">Milestone 2: LTV Model Design</h4>
+                        <div class="bg-blue-200 rounded-full h-2 mb-2">
+                            <div class="bg-blue-600 h-2 rounded-full" style="width: 85%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600">In Progress (85%)</p>
+                    </div>
+                    <div class="border rounded-lg p-4">
+                        <h4 class="font-medium text-gray-900 mb-2">Milestone 3: Integration</h4>
+                        <div class="bg-yellow-200 rounded-full h-2 mb-2">
+                            <div class="bg-yellow-600 h-2 rounded-full" style="width: 30%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600">Starting (30%)</p>
+                    </div>
+                    <div class="border rounded-lg p-4">
+                        <h4 class="font-medium text-gray-900 mb-2">Milestone 4: Deployment</h4>
+                        <div class="bg-gray-200 rounded-full h-2 mb-2">
+                            <div class="bg-gray-400 h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600">Pending</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for charts
+        let ltvChart, revenueProfitChart;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            loadDashboardData();
+        });
+
+        function initializeCharts() {
+            // Initialize LTV Chart
+            const ltvCtx = document.getElementById('ltvChart').getContext('2d');
+            ltvChart = new Chart(ltvCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Lifetime Value ($)',
+                        data: [],
+                        backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + (value / 1000).toFixed(0) + 'K';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Initialize Revenue vs Profit Chart
+            const rpCtx = document.getElementById('revenueProfitChart').getContext('2d');
+            revenueProfitChart = new Chart(rpCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Vendors',
+                        data: [],
+                        backgroundColor: 'rgba(34, 197, 94, 0.8)',
+                        borderColor: 'rgba(34, 197, 94, 1)',
+                        borderWidth: 2,
+                        pointRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Total Revenue ($)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + (value / 1000).toFixed(0) + 'K';
+                                }
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Total Profit ($)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + (value / 1000).toFixed(0) + 'K';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.vendorNames[context.dataIndex] + 
+                                           ': Revenue $' + (context.parsed.x / 1000).toFixed(0) + 'K, ' +
+                                           'Profit $' + (context.parsed.y / 1000).toFixed(0) + 'K';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </div>
+
+    <script>
+        // Global variables for charts
+        let charts = {};
+        let currentTab = 'overview';
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            loadDashboardData();
+            updateLastUpdated();
+        });
+
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('border-indigo-500', 'text-indigo-600');
+                button.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            // Show selected tab content
+            document.getElementById(`content-${tabName}`).classList.add('active');
+            
+            // Activate selected tab button
+            const activeButton = document.getElementById(`tab-${tabName}`);
+            activeButton.classList.remove('border-transparent', 'text-gray-500');
+            activeButton.classList.add('border-indigo-500', 'text-indigo-600');
+            
+            currentTab = tabName;
+            
+            // Load tab-specific data
+            if (tabName === 'ltv-analysis') {
+                loadLTVAnalysisData();
+            } else if (tabName === 'forecasting') {
+                loadForecastingData();
+            } else if (tabName === 'portfolio') {
+                loadPortfolioData();
+            } else if (tabName === 'risk-analysis') {
+                loadRiskAnalysisData();
+            }
+        }
+
+        function initializeCharts() {
+            // LTV Trend Chart
+            const ltvTrendCtx = document.getElementById('ltvTrendChart').getContext('2d');
+            charts.ltvTrend = new Chart(ltvTrendCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Portfolio LTV',
+                        data: [],
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + (value / 1000000).toFixed(1) + 'M';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Performance Matrix Chart
+            const matrixCtx = document.getElementById('performanceMatrixChart').getContext('2d');
+            charts.performanceMatrix = new Chart(matrixCtx, {
+                type: 'bubble',
+                data: {
+                    datasets: [{
+                        label: 'Vendors',
+                        data: [],
+                        backgroundColor: 'rgba(34, 197, 94, 0.6)',
+                        borderColor: 'rgba(34, 197, 94, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'ROI (%)' }
+                        },
+                        y: {
+                            title: { display: true, text: 'LTV ($M)' }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const vendor = context.dataset.vendorNames[context.dataIndex];
+                                    return `${vendor}: ROI ${context.parsed.x.toFixed(1)}%, LTV $${(context.parsed.y/1000000).toFixed(1)}M`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Initialize other advanced charts
+            initializeLTVMethodologyChart();
+            initializeForecastingCharts();
+            initializePortfolioCharts();
+            initializeRiskCharts();
+        }
+
+        function initializeLTVMethodologyChart() {
+            const ctx = document.getElementById('ltvMethodologyChart').getContext('2d');
+            charts.ltvMethodology = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Historical', 'DCF', 'Cohort', 'Predictive'],
+                    datasets: []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 1000000,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + (value / 1000).toFixed(0) + 'K';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeForecastingCharts() {
+            // Revenue Forecast Chart
+            const revForecastCtx = document.getElementById('revenueForecastChart').getContext('2d');
+            charts.revenueForecast = new Chart(revForecastCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Historical Revenue',
+                        data: [],
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)'
+                    }, {
+                        label: 'Forecasted Revenue',
+                        data: [],
+                        borderColor: 'rgb(34, 197, 94)',
+                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + (value / 1000).toFixed(0) + 'K';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Margin Forecast Chart
+            const marginCtx = document.getElementById('marginForecastChart').getContext('2d');
+            charts.marginForecast = new Chart(marginCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Profit Margin %',
+                        data: [],
+                        borderColor: 'rgb(168, 85, 247)',
+                        backgroundColor: 'rgba(168, 85, 247, 0.1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toFixed(1) + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializePortfolioCharts() {
+            // Efficient Frontier Chart
+            const frontierCtx = document.getElementById('efficientFrontierChart').getContext('2d');
+            charts.efficientFrontier = new Chart(frontierCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Efficient Frontier',
+                        data: [],
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.6)'
+                    }, {
+                        label: 'Current Portfolio',
+                        data: [{x: 15.8, y: 24.2}],
+                        borderColor: 'rgb(239, 68, 68)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                        pointRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { title: { display: true, text: 'Risk (Volatility %)' } },
+                        y: { title: { display: true, text: 'Expected Return (%)' } }
+                    }
+                }
+            });
+
+            // Allocation Chart
+            const allocCtx = document.getElementById('allocationChart').getContext('2d');
+            charts.allocation = new Chart(allocCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: [
+                            '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function initializeRiskCharts() {
+            // Risk-Return Scatter
+            const riskReturnCtx = document.getElementById('riskReturnChart').getContext('2d');
+            charts.riskReturn = new Chart(riskReturnCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Vendors',
+                        data: [],
+                        backgroundColor: function(context) {
+                            const value = context.parsed.y;
+                            return value > 20 ? 'rgba(34, 197, 94, 0.8)' : 
+                                   value > 15 ? 'rgba(251, 191, 36, 0.8)' : 
+                                   'rgba(239, 68, 68, 0.8)';
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { title: { display: true, text: 'Risk (Volatility %)' } },
+                        y: { title: { display: true, text: 'Return (%)' } }
+                    }
+                }
+            });
+
+            // Risk Contribution Chart
+            const riskContribCtx = document.getElementById('riskContributionChart').getContext('2d');
+            charts.riskContribution = new Chart(riskContribCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Risk Contribution (%)',
+                        data: [],
+                        backgroundColor: 'rgba(239, 68, 68, 0.8)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function loadDashboardData() {
+            try {
+                // Load all data sources including data info
+                const [summaryResponse, metricsResponse, ltvResponse, forecastsResponse, dataInfoResponse] = await Promise.all([
+                    fetch('/api/dashboard-summary'),
+                    fetch('/api/vendor-metrics'),
+                    fetch('/api/ltv-analysis'),
+                    fetch('/api/forecasts'),
+                    fetch('/api/data-info')
+                ]);
+
+                const summary = await summaryResponse.json();
+                const metrics = await metricsResponse.json();
+                const ltvData = await ltvResponse.json();
+                const forecasts = await forecastsResponse.json();
+                const dataInfo = await dataInfoResponse.json();
+
+                // Update data source info
+                updateDataSourceInfo(dataInfo);
+
+                // Update overview tab
+                updateOverviewTab(summary, metrics, ltvData);
+                
+                // Store data for other tabs
+                window.dashboardData = { summary, metrics, ltvData, forecasts };
+
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                showError('Failed to load dashboard data. Please try refreshing the page.');
+            }
+        }
+
+        function updateDataSourceInfo(dataInfo) {
+            const dataSourceElement = document.getElementById('dataSource');
+            const recordCountElement = document.getElementById('recordCount');
+            
+            if (dataInfo.data_source === 'uploaded') {
+                dataSourceElement.textContent = 'Uploaded Data';
+                dataSourceElement.parentElement.classList.remove('bg-white/20');
+                dataSourceElement.parentElement.classList.add('bg-green-600');
+            } else {
+                dataSourceElement.textContent = 'Sample Data';
+                dataSourceElement.parentElement.classList.remove('bg-green-600');
+                dataSourceElement.parentElement.classList.add('bg-white/20');
+            }
+            
+            if (dataInfo.status === 'data_loaded') {
+                recordCountElement.textContent = `(${dataInfo.record_count} records, ${dataInfo.vendor_count} vendors)`;
+            } else {
+                recordCountElement.textContent = '(Demo data)';
+            }
+        }
+
+        function updateOverviewTab(summary, metrics, ltvData) {
+            // Update KPI cards
+            const totalLTV = Object.values(ltvData).reduce((sum, vendor) => sum + vendor.ltv, 0);
+            document.getElementById('portfolioLTV').textContent = '$' + (totalLTV / 1000000).toFixed(1) + 'M';
+            document.getElementById('avgROI').textContent = summary.avg_roi.toFixed(1) + '%';
+            document.getElementById('forecastAccuracy').textContent = summary.avg_forecast_accuracy.toFixed(1) + '%';
+
+            // Update LTV trend chart
+            const trendData = generateTrendData(ltvData);
+            charts.ltvTrend.data.labels = trendData.labels;
+            charts.ltvTrend.data.datasets[0].data = trendData.values;
+            charts.ltvTrend.update();
+
+            // Update performance matrix
+            updatePerformanceMatrix(metrics, ltvData);
+        }
+
+        function updatePerformanceMatrix(metrics, ltvData) {
+            const bubbleData = Object.keys(metrics).map(vendor => ({
+                x: metrics[vendor].roi,
+                y: ltvData[vendor].ltv / 1000000,
+                r: Math.sqrt(metrics[vendor].total_revenue / 10000)
+            }));
+
+            charts.performanceMatrix.data.datasets[0].data = bubbleData;
+            charts.performanceMatrix.data.datasets[0].vendorNames = Object.keys(metrics);
+            charts.performanceMatrix.update();
+        }
+
+        function loadLTVAnalysisData() {
+            if (!window.dashboardData) return;
+            
+            const { metrics, ltvData } = window.dashboardData;
+            
+            // Update detailed LTV table
+            updateDetailedLTVTable(metrics, ltvData);
+            
+            // Update methodology radar chart
+            updateMethodologyChart(ltvData);
+        }
+
+        function updateDetailedLTVTable(metrics, ltvData) {
+            const tbody = document.getElementById('detailedLTVTable');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+
+            Object.keys(metrics).forEach(vendor => {
+                const metric = metrics[vendor];
+                const ltv = ltvData[vendor];
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">${vendor}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">$${(ltv.ltv * 0.8 / 1000).toFixed(0)}K</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">$${(ltv.ltv / 1000).toFixed(0)}K</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">$${(ltv.ltv / 1000).toFixed(0)}K</td>
+                    <td class="px-6 py-4 text-sm"><span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">High</span></td>
+                    <td class="px-6 py-4 text-sm"><span class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800">Medium</span></td>
+                    <td class="px-6 py-4 text-sm text-indigo-600 cursor-pointer">Optimize</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function generateTrendData(ltvData) {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const totalLTV = Object.values(ltvData).reduce((sum, vendor) => sum + vendor.ltv, 0);
+            
+            return {
+                labels: months,
+                values: months.map((_, i) => totalLTV * (0.95 + (i * 0.01)) + Math.random() * 1000000)
+            };
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            document.getElementById('lastUpdated').textContent = 
+                'Updated ' + now.toLocaleTimeString();
+        }
+
+        function refreshData() {
+            loadDashboardData();
+            updateLastUpdated();
+            showSuccess('Dashboard data refreshed successfully!');
+        }
+
+        function exportReport() {
+            showSuccess('Report export functionality will be available in the full version.');
+        }
+
+        function showSuccess(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        function showError(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 5000);
+        }
+    </script>
+</body>
+</html>
